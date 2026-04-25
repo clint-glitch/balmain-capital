@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balmain Capital × Paid</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --p-blue:  #3B7CF5;
+  --p-cyan:  #00E8F5;
+  --p-pink:  #F0208C;
+  --p-green: #00CC88;
+  --navy:    #0D1B2A;
+  --bg:      #080e18;
+  --surface: #101c2c;
+  --s2:      #141f30;
+  --border:  rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text:    #e6f0fb;
+  --muted:   rgba(230,240,251,0.38);
+  --muted2:  rgba(230,240,251,0.58);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.5;
+  display: flex; flex-direction: column;
+}
+
+/* ── HEADER ── */
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; height: 56px; flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  background: rgba(8,14,24,0.98);
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo svg { height: 28px; width: auto; }
+.logo-sep { width: 1px; height: 18px; background: var(--border2); }
+.logo-partner { font-size: 13px; font-weight: 700; color: var(--muted2); }
+.header-tag { font-size: 11px; color: var(--muted); font-style: italic; }
+
+/* ── BODY SPLIT ── */
+.layout {
+  flex: 1; display: grid;
+  grid-template-columns: 320px 1fr;
+  min-height: 0;
+}
+
+/* ── LEFT: CONTROLS ── */
+.controls {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 28px 24px;
+  display: flex; flex-direction: column; gap: 0;
+  overflow-y: auto;
+}
+.controls::-webkit-scrollbar { width: 3px; }
+.controls::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+.ctrl-heading {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+  color: var(--muted); margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+}
+.ctrl-heading::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Slider */
+.sl {
+  margin-bottom: 24px;
+}
+.sl-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.sl-label { font-size: 13px; font-weight: 600; color: var(--text); }
+.sl-val   { font-size: 22px; font-weight: 900; color: var(--p-cyan); }
+.sl-val.blue  { color: var(--p-blue); }
+.sl-val.green { color: var(--p-green); }
+.sl-desc  { font-size: 11px; color: var(--muted); margin-bottom: 8px; line-height: 1.4; }
+input[type=range] {
+  -webkit-appearance: none; width: 100%; height: 4px;
+  background: rgba(255,255,255,0.1); border-radius: 2px; outline: none; cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--text); box-shadow: 0 1px 6px rgba(0,0,0,0.5), 0 0 0 2.5px var(--p-pink);
+  cursor: pointer; transition: transform 0.1s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.18); }
+.sl-ends { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+/* Service toggle */
+.svc-toggle {
+  margin-bottom: 24px;
+}
+.svc-label { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.svc-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.svc-btn {
+  padding: 12px 10px; border-radius: 12px; border: 1.5px solid var(--border);
+  background: var(--s2); cursor: pointer; text-align: center; transition: all 0.18s;
+  position: relative; overflow: hidden;
+}
+.svc-btn::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: transparent; transition: background 0.18s; }
+.svc-btn.active-full { border-color: rgba(59,124,245,0.5); background: rgba(59,124,245,0.08); }
+.svc-btn.active-full::before { background: var(--p-blue); }
+.svc-btn.active-basic { border-color: rgba(0,232,245,0.4); background: rgba(0,232,245,0.06); }
+.svc-btn.active-basic::before { background: var(--p-cyan); }
+.svc-btn-rate { font-size: 20px; font-weight: 900; margin-bottom: 2px; }
+.svc-btn.active-full .svc-btn-rate { color: var(--p-blue); }
+.svc-btn.active-basic .svc-btn-rate { color: var(--p-cyan); }
+.svc-btn:not(.active-full):not(.active-basic) .svc-btn-rate { color: var(--muted2); }
+.svc-btn-name { font-size: 11px; font-weight: 700; color: var(--muted2); margin-bottom: 3px; }
+.svc-btn-desc { font-size: 9px; color: var(--muted); line-height: 1.3; }
+
+.ctrl-divider { height: 1px; background: var(--border); margin: 4px 0 20px; }
+
+/* Upgrade nudge */
+.nudge {
+  background: rgba(240,32,140,0.06); border: 1px solid rgba(240,32,140,0.18);
+  border-radius: 10px; padding: 10px 14px; margin-bottom: 20px;
+  font-size: 11px; color: var(--muted2); line-height: 1.5;
+}
+.nudge strong { color: var(--p-pink); }
+
+/* Bottom pitch line */
+.ctrl-pitch {
+  margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--muted); line-height: 1.6; font-style: italic;
+}
+.ctrl-pitch strong { color: var(--p-cyan); font-style: normal; }
+
+/* ── RIGHT: OUTPUTS ── */
+.outputs {
+  padding: 28px 32px;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.outputs::-webkit-scrollbar { width: 3px; }
+.outputs::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+
+/* Section heading */
+.out-heading {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+  color: var(--muted); display: flex; align-items: center; gap: 8px;
+}
+.out-heading::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Hero revenue panels */
+.rev-heroes {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+.rev-hero {
+  border-radius: 20px; padding: 28px 28px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.rev-hero.annual {
+  background: linear-gradient(135deg, rgba(0,232,245,0.08), rgba(0,204,136,0.05));
+  border: 1px solid rgba(0,232,245,0.2);
+}
+.rev-hero.monthly {
+  background: linear-gradient(135deg, rgba(59,124,245,0.1), rgba(0,232,245,0.04));
+  border: 1px solid rgba(59,124,245,0.25);
+}
+.rh-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.8; margin-bottom: 8px; }
+.rev-hero.annual .rh-label { color: var(--p-cyan); }
+.rev-hero.monthly .rh-label { color: var(--p-blue); }
+.rh-value { font-size: 64px; font-weight: 900; line-height: 1; margin-bottom: 6px; }
+.rev-hero.annual  .rh-value { color: var(--p-cyan); }
+.rev-hero.monthly .rh-value { color: var(--p-blue); }
+.rh-sub   { font-size: 13px; color: var(--muted2); }
+.rh-yr5   { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; align-items: baseline; gap: 8px; }
+.rh-yr5-val { font-size: 22px; font-weight: 900; color: var(--p-green); }
+.rh-yr5-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+
+/* Revenue chart */
+.rev-chart-row {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px 22px;
+}
+.rc-title { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.rc-sub   { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+.rc-wrap  { position: relative; height: 140px; }
+
+/* Equity section */
+.equity-row {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 24px 28px;
+}
+.eq-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+.eq-top-left {}
+.eq-invested { display: inline-flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.eq-inv-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+.eq-inv-val   { font-size: 24px; font-weight: 900; color: var(--text); }
+.eq-inv-note  { font-size: 11px; color: var(--muted); }
+
+.eq-scenarios { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+.eqs {
+  border-radius: 14px; padding: 18px 16px; text-align: center; cursor: pointer;
+  border: 1.5px solid var(--border); background: var(--s2); transition: all 0.18s;
+  position: relative; overflow: hidden;
+}
+.eqs::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.eqs.base::before { background: var(--p-blue); }
+.eqs.mid::before  { background: var(--p-pink); }
+.eqs.bull::before { background: var(--p-green); }
+.eqs:hover { border-color: var(--border2); transform: translateY(-2px); }
+.eqs-label  { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
+.eqs.base .eqs-label { color: var(--p-blue); }
+.eqs.mid  .eqs-label { color: var(--p-pink); }
+.eqs.bull .eqs-label { color: var(--p-green); }
+.eqs-return { font-size: 36px; font-weight: 900; margin-bottom: 4px; }
+.eqs.base .eqs-return { color: var(--p-blue); }
+.eqs.mid  .eqs-return { color: var(--p-pink); }
+.eqs.bull .eqs-return { color: var(--p-green); }
+.eqs-exit  { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+.eqs-sub   { font-size: 10px; color: var(--muted); line-height: 1.4; }
+
+/* Combined total */
+.total-bar {
+  background: linear-gradient(135deg, rgba(59,124,245,0.07), rgba(0,232,245,0.05));
+  border: 1px solid rgba(0,232,245,0.15);
+  border-radius: 16px; padding: 20px 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+}
+.tb-left {}
+.tb-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 4px; }
+.tb-desc  { font-size: 13px; color: var(--muted2); }
+.tb-right { display: flex; align-items: baseline; gap: 12px; }
+.tb-num   { font-size: 44px; font-weight: 900; color: var(--p-cyan); }
+.tb-sub   { font-size: 12px; color: var(--muted); max-width: 120px; line-height: 1.4; }
+.tb-breakdown { display: flex; gap: 20px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.tbb { text-align: center; }
+.tbb-v { font-size: 18px; font-weight: 800; color: var(--text); }
+.tbb-l { font-size: 9px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-top: 2px; }
+.tbb-op { font-size: 18px; color: var(--muted); line-height: 1; }
+
+/* Scroll hint on small screens */
+@media (max-height: 750px) {
+  .rh-value { font-size: 44px; }
+  .rev-hero { padding: 18px 20px; }
+}
+@media (max-width: 1100px) {
+  .rev-heroes { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  html, body { overflow: auto; }
+  .layout { grid-template-columns: 1fr; }
+  .controls { border-right: none; border-bottom: 1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 220 70" xmlns="http://www.w3.org/2000/svg">
+      <clipPath id="pc"><circle cx="35" cy="35" r="33"/></clipPath>
+      <g clip-path="url(#pc)">
+        <rect x="2"  y="2"  width="33" height="33" fill="#3B7CF5"/>
+        <rect x="35" y="2"  width="33" height="33" fill="#00E8F5"/>
+        <rect x="2"  y="35" width="33" height="33" fill="#F0208C"/>
+        <rect x="35" y="35" width="33" height="33" fill="#00CC88"/>
+      </g>
+      <circle cx="35" cy="35" r="9" fill="white"/>
+      <text x="80" y="49" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-weight="900" font-size="36" fill="#e6f0fb" letter-spacing="-1">paid.</text>
+    </svg>
+    <div class="logo-sep"></div>
+    <span class="logo-partner">Balmain Capital</span>
+  </div>
+  <span class="header-tag">Confidential · Not financial advice</span>
+</header>
+
+<!-- MAIN LAYOUT -->
+<div class="layout">
+
+  <!-- ── LEFT: ASSUMPTIONS ── -->
+  <div class="controls">
+
+    <div class="ctrl-heading">Your assumptions</div>
+
+    <!-- Book size -->
+    <div class="sl">
+      <div class="sl-top">
+        <span class="sl-label">Construction loans per year</span>
+        <span class="sl-val" id="sv-book">$5.0B</span>
+      </div>
+      <input type="range" id="sl-book" min="1" max="10" step="0.5" value="5" oninput="onBook()">
+      <div class="sl-ends"><span>$1B</span><span>$10B</span></div>
+    </div>
+
+    <!-- % through Paid -->
+    <div class="sl">
+      <div class="sl-top">
+        <span class="sl-label">% of projects through Paid</span>
+        <span class="sl-val" id="sv-pct">100%</span>
+      </div>
+      <div class="sl-desc" id="sd-pct">All $5.0B processed through Paid</div>
+      <input type="range" id="sl-pct" min="10" max="100" step="5" value="100" oninput="onPct()">
+      <div class="sl-ends"><span>10%</span><span>100%</span></div>
+    </div>
+
+    <!-- Service level -->
+    <div class="svc-toggle">
+      <div class="svc-label">Service level</div>
+      <div class="svc-opts">
+        <div class="svc-btn active-full" id="svc-full" onclick="setSvc('full')">
+          <div class="svc-btn-rate">1.13%</div>
+          <div class="svc-btn-name">Full Service</div>
+          <div class="svc-btn-desc">Claims, payments & cashflow all through Paid</div>
+        </div>
+        <div class="svc-btn" id="svc-basic" onclick="setSvc('basic')">
+          <div class="svc-btn-rate">0.54%</div>
+          <div class="svc-btn-name">Basic</div>
+          <div class="svc-btn-desc">Claims & payments only. Builder keeps cashflow.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nudge (shown when Basic selected) -->
+    <div class="nudge" id="nudge" style="display:none;">
+      Switching to Full Service would add <strong id="nudge-val">—</strong> per year to Balmain's revenue.
+    </div>
+
+    <!-- Revenue share -->
+    <div class="sl">
+      <div class="sl-top">
+        <span class="sl-label">Balmain's revenue share</span>
+        <span class="sl-val green" id="sv-share">20%</span>
+      </div>
+      <div class="sl-desc">Paid's fees are shared with Balmain as the funder</div>
+      <input type="range" id="sl-share" min="10" max="30" step="1" value="20" oninput="onShare()">
+      <div class="sl-ends"><span>10%</span><span>30%</span></div>
+    </div>
+
+    <div class="ctrl-divider"></div>
+    <div class="ctrl-heading">Equity investment</div>
+
+    <!-- Equity stake -->
+    <div class="sl">
+      <div class="sl-top">
+        <span class="sl-label">Stake in Paid</span>
+        <span class="sl-val blue" id="sv-stake">15%</span>
+      </div>
+      <div class="sl-desc" id="sd-stake">Costs $4.5M at a $30M valuation</div>
+      <input type="range" id="sl-stake" min="5" max="30" step="1" value="15" oninput="update()">
+      <div class="sl-ends"><span>5%</span><span>30%</span></div>
+    </div>
+
+    <!-- Entry valuation -->
+    <div class="sl">
+      <div class="sl-top">
+        <span class="sl-label">Paid's entry valuation</span>
+        <span class="sl-val blue" id="sv-val">$30M</span>
+      </div>
+      <input type="range" id="sl-val" min="20" max="60" step="5" value="30" oninput="update()">
+      <div class="sl-ends"><span>$20M</span><span>$60M</span></div>
+    </div>
+
+    <!-- Pitch -->
+    <div class="ctrl-pitch">
+      Claims and payments <strong>already flow</strong> through your loan book. Paid captures the value. You control the pace — start with 10% and scale up.
+    </div>
+
+  </div>
+
+  <!-- ── RIGHT: OUTPUTS ── -->
+  <div class="outputs">
+
+    <!-- Revenue hero panels -->
+    <div class="out-heading">What Balmain earns from their loan book</div>
+    <div class="rev-heroes">
+      <div class="rev-hero annual">
+        <div>
+          <div class="rh-label">Extra profit per year</div>
+          <div class="rh-value" id="out-annual">$11.3M</div>
+          <div class="rh-sub" id="out-annual-sub">on $5B · Full Service · 20% share</div>
+        </div>
+        <div class="rh-yr5">
+          <span class="rh-yr5-val" id="out-5yr">$56.5M</span>
+          <span class="rh-yr5-lbl">over 5 years</span>
+        </div>
+      </div>
+      <div class="rev-hero monthly">
+        <div>
+          <div class="rh-label">Optimistic equity exit</div>
+          <div class="rh-value" id="hero-bull-v">$54M</div>
+          <div class="rh-sub">Paid at $90M revenue · 40× · <span id="hero-bull-x">12.0×</span> your money</div>
+        </div>
+        <div class="rh-yr5" style="border-color:rgba(59,124,245,0.2);">
+          <span class="rh-yr5-val" style="color:var(--p-blue);" id="hero-invest">$4.5M</span>
+          <span class="rh-yr5-lbl">invested at entry</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Revenue chart -->
+    <div class="rev-chart-row">
+      <div class="rc-title">Cumulative revenue over 5 years</div>
+      <div class="rc-sub" id="rc-sub">Running total as projects flow through Paid each year</div>
+      <div class="rc-wrap"><canvas id="revenueChart"></canvas></div>
+    </div>
+
+    <!-- Equity section -->
+    <div class="out-heading">What Balmain gets from the equity stake</div>
+    <div class="equity-row">
+      <div class="eq-top">
+        <div class="eq-top-left">
+          <div class="eq-invested">
+            <span class="eq-inv-label">Investment</span>
+            <span class="eq-inv-val" id="eq-invest">$4.5M</span>
+          </div>
+          <div class="eq-inv-note" id="eq-note">15% of Paid at a $30M valuation · separate from the revenue share above</div>
+        </div>
+      </div>
+      <div class="eq-scenarios">
+        <div class="eqs base">
+          <div class="eqs-label">Conservative</div>
+          <div class="eqs-return" id="eq-base-x">5.0×</div>
+          <div class="eqs-exit" id="eq-base-v">$22.5M</div>
+          <div class="eqs-sub">Paid at $50M revenue · 30× multiple</div>
+        </div>
+        <div class="eqs mid">
+          <div class="eqs-label">Expected</div>
+          <div class="eqs-return" id="eq-mid-x">7.8×</div>
+          <div class="eqs-exit" id="eq-mid-v">$35M</div>
+          <div class="eqs-sub">Paid at $70M revenue · 35× multiple</div>
+        </div>
+        <div class="eqs bull">
+          <div class="eqs-label">Optimistic</div>
+          <div class="eqs-return" id="eq-bull-x">12.0×</div>
+          <div class="eqs-exit" id="eq-bull-v">$54M</div>
+          <div class="eqs-sub">Paid at $90M revenue · 40× multiple</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Combined total -->
+    <div class="out-heading">The full picture</div>
+    <div class="total-bar">
+      <div style="flex:1;">
+        <div class="tb-label">Total 5-year opportunity</div>
+        <div class="tb-desc">Revenue share over 5 years, plus the conservative equity exit value</div>
+        <div class="tb-breakdown">
+          <div class="tbb"><div class="tbb-v" id="tb-rev">$56.5M</div><div class="tbb-l">5yr revenue</div></div>
+          <div class="tbb-op">+</div>
+          <div class="tbb"><div class="tbb-v" id="tb-eq">$22.5M</div><div class="tbb-l">equity (conservative)</div></div>
+          <div class="tbb-op">=</div>
+          <div class="tbb"><div class="tbb-v" id="tb-tot" style="color:var(--p-cyan);">$79M</div><div class="tbb-l">combined</div></div>
+        </div>
+      </div>
+      <div style="text-align:right; padding-left:20px; border-left: 1px solid var(--border);">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px;">Optimistic scenario</div>
+        <div style="font-size:42px;font-weight:900;color:var(--p-cyan);line-height:1;" id="tb-bull">$111M</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">5yr revenue + equity exit</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => {
+  if (n >= 1e9) return '$' + (n/1e9).toFixed(1) + 'B';
+  if (n >= 1e6) return '$' + (n/1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return '$' + Math.round(n/1e3) + 'K';
+  return '$' + n.toFixed(0);
+};
+const fX = n => n.toFixed(1) + '×';
+
+let svcMode = 'full'; // 'full' = 1.13%, 'basic' = 0.54%
+let revChart;
+
+function setSvc(mode) {
+  svcMode = mode;
+  $('svc-full').className  = 'svc-btn' + (mode === 'full'  ? ' active-full' : '');
+  $('svc-basic').className = 'svc-btn' + (mode === 'basic' ? ' active-basic' : '');
+  update();
+}
+
+function onBook() {
+  const v = parseFloat($('sl-book').value);
+  $('sv-book').textContent = '$' + v.toFixed(1) + 'B';
+  update();
+}
+function onPct() {
+  const v = parseFloat($('sl-pct').value);
+  $('sv-pct').textContent = v.toFixed(0) + '%';
+  const book = parseFloat($('sl-book').value);
+  $('sd-pct').textContent = '$' + (book * v / 100).toFixed(1) + 'B processed through Paid';
+  update();
+}
+function onShare() {
+  $('sv-share').textContent = parseFloat($('sl-share').value).toFixed(0) + '%';
+  update();
+}
+
+function update() {
+  const book  = parseFloat($('sl-book').value) * 1e9;
+  const pct   = parseFloat($('sl-pct').value) / 100;
+  const share = parseFloat($('sl-share').value) / 100;
+  const fee   = svcMode === 'full' ? 0.0113 : 0.0054;
+  const stake = parseFloat($('sl-stake').value) / 100;
+  const val   = parseFloat($('sl-val').value) * 1e6;
+
+  const active  = book * pct;
+  const annual  = active * fee * share;
+  const monthly = annual / 12;
+  const fiveYr  = annual * 5;
+  const invest  = val * stake;
+
+  // Revenue outputs
+  $('out-annual').textContent  = fmt(annual);
+
+  $('out-5yr').textContent     = fmt(fiveYr);
+  $('out-annual-sub').textContent = fmt(book) + ' book · ' + (pct*100).toFixed(0) + '% · ' + (svcMode==='full'?'Full Service':'Basic') + ' · ' + (share*100).toFixed(0) + '% share';
+
+  // Nudge
+  if (svcMode === 'basic') {
+    const delta = active * (0.0113 - 0.0054) * share;
+    $('nudge').style.display = 'block';
+    $('nudge-val').textContent = fmt(delta);
+  } else {
+    $('nudge').style.display = 'none';
+  }
+
+  // Equity
+  $('sv-stake').textContent  = (stake*100).toFixed(0) + '%';
+  $('sv-val').textContent    = '$' + (val/1e6).toFixed(0) + 'M';
+  $('eq-invest').textContent = fmt(invest);
+  $('eq-note').textContent   = (stake*100).toFixed(0) + '% of Paid at a $' + (val/1e6).toFixed(0) + 'M valuation · separate from the revenue share above';
+  $('sd-stake').textContent  = 'Costs ' + fmt(invest) + ' at a $' + (val/1e6).toFixed(0) + 'M valuation';
+
+  const exitBase = 50e6 * 30 * stake;
+  const exitMid  = 70e6 * 35 * stake;
+  const exitBull = 90e6 * 40 * stake;
+
+  $('eq-base-x').textContent = fX(exitBase / invest);
+  $('eq-mid-x').textContent  = fX(exitMid  / invest);
+  $('eq-bull-x').textContent = fX(exitBull / invest);
+  $('eq-base-v').textContent = fmt(exitBase);
+  $('eq-mid-v').textContent  = fmt(exitMid);
+  $('eq-bull-v').textContent = fmt(exitBull);
+
+  $('hero-bull-v').textContent = fmt(exitBull);
+  $('hero-bull-x').textContent = fX(exitBull / invest);
+  $('hero-invest').textContent = fmt(invest);
+
+  // Totals
+  $('tb-rev').textContent  = fmt(fiveYr);
+  $('tb-eq').textContent   = fmt(exitBase);
+  $('tb-tot').textContent  = fmt(fiveYr + exitBase);
+  $('tb-bull').textContent = fmt(fiveYr + exitBull);
+
+  // Chart
+  revChart.data.datasets[0].data = [1,2,3,4,5].map(y => +(annual*y/1e6).toFixed(2));
+  revChart.update('none');
+}
+
+function initChart() {
+  Chart.defaults.color       = 'rgba(230,240,251,0.35)';
+  Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+  revChart = new Chart($('revenueChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['Year 1','Year 2','Year 3','Year 4','Year 5'],
+      datasets: [{
+        label: 'Cumulative Revenue',
+        data: [11.3, 22.6, 33.9, 45.2, 56.5],
+        backgroundColor: (ctx) => {
+          const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 200);
+          g.addColorStop(0, 'rgba(0,232,245,0.7)');
+          g.addColorStop(1, 'rgba(0,204,136,0.4)');
+          return g;
+        },
+        borderRadius: 8, borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { font: { size: 10 }, callback: v => '$' + v + 'M' } },
+        x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => { initChart(); update(); });
+</script>
+</body>
+</html>
